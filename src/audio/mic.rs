@@ -4,7 +4,7 @@
 //! shared buffer. A `MicSource` (an infinite rodio `Source`) running on its own `Sink` in the
 //! audio worker resamples those samples to the output stream's rate and channels. Sounds and
 //! microphone audio therefore leave through the same output device, which can be a virtual
-//! audio cable that Discord, Roblox and other apps then use as their microphone.
+//! audio cable that other apps (Discord, Roblox, OBS, games, ...) then use as their microphone.
 
 use cpal::traits::{DeviceTrait, StreamTrait};
 use cpal::SampleFormat;

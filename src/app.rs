@@ -472,9 +472,9 @@ impl RustBoardApp {
         self.mark_dirty();
     }
 
-    /// One-click "use in Discord / Roblox": routes soundboard output into an installed virtual
-    /// audio device and, when no real microphone is selected yet, picks one. Monitoring itself
-    /// stays manual. Never falls back silently when no virtual device is installed.
+    /// One-click "use as microphone in any app": routes soundboard output into an installed
+    /// virtual audio device and, when no real microphone is selected yet, picks one. Monitoring
+    /// itself stays manual. Never falls back silently when no virtual device is installed.
     pub fn setup_virtual_output(&mut self) {
         let Some(virtual_out) = device::preferred_virtual_output(&self.outputs) else {
             self.toast(
@@ -499,7 +499,7 @@ impl RustBoardApp {
         }
         let message = match device::virtual_mic_for(&virtual_out, &self.inputs) {
             Some(mic) => format!(
-                "Routed to '{virtual_out}'. In Discord/Roblox choose '{mic}' as the microphone. Tick 'Monitor microphone' to send your mic too."
+                "Routed to '{virtual_out}'. In any app (Discord, Roblox, OBS, Zoom, games...) choose '{mic}' as the microphone. Tick 'Monitor microphone' to send your mic too."
             ),
             None => format!(
                 "Routed to '{virtual_out}', but its recording endpoint is not enabled. Enable it under Windows Sound settings > Recording."

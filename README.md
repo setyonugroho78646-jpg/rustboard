@@ -13,26 +13,26 @@ Semua berjalan lokal di komputer: tidak ada akun, server, telemetry, pengecekan 
 - Global hotkey per sound: assign, ubah, hapus, deteksi konflik di dalam RustBoard, laporan kegagalan registrasi dari Windows. Tetap bekerja saat jendela di-minimize atau tidak fokus.
 - Output device: daftar perangkat, pilih device, fallback ke system default dengan pesan bila device tidak tersedia/terputus.
 - **Microphone passthrough (monitoring manual)**: pilih mikrofon di Settings, lalu centang **Monitor microphone** secara manual untuk mencampur suara mikrofon + soundboard ke Output device. Memilih mikrofon saja tidak pernah langsung memantulkan suara.
-- **Set up for Discord / Roblox**: satu tombol di Settings > Audio yang mengarahkan Output ke virtual audio device yang terpasang (prioritas: driver sendiri `RustBoard Virtual Output`, lalu Voicemeeter Input, CABLE Input, AUX, VAIO3, input Voicemeeter lain), memilih mikrofon fisik bila belum ada (tidak pernah memilih endpoint virtual seperti `RustBoard Input Device`/Voicemeeter Out/CABLE Output agar tidak feedback), dan menampilkan nama mikrofon virtual yang harus dipilih di aplikasi lain (dengan tombol **Copy name**). Bila tidak ada virtual audio device terpasang, Settings menjelaskan bahwa perangkat mikrofon berasal dari driver (RustBoard Virtual Audio driver, Voicemeeter, atau VB-CABLE) dan meminta memasangnya lalu Refresh.
+- **Use as a microphone in any app**: satu tombol di Settings > Audio yang mengarahkan Output ke virtual audio device yang terpasang (prioritas: driver sendiri `RustBoard Virtual Output`, lalu Voicemeeter Input, CABLE Input, AUX, VAIO3, input Voicemeeter lain), memilih mikrofon fisik bila belum ada (tidak pernah memilih endpoint virtual seperti `RustBoard Input Device`/Voicemeeter Out/CABLE Output agar tidak feedback), dan menampilkan nama mikrofon virtual yang harus dipilih di aplikasi lain (dengan tombol **Copy name**). Untuk driver RustBoard ada tombol **Open Windows Sound settings** agar endpoint bisa dijadikan Default Device. Bila tidak ada virtual audio device terpasang, Settings menjelaskan bahwa perangkat mikrofon berasal dari driver (RustBoard Virtual Audio driver, Voicemeeter, atau VB-CABLE) dan meminta memasangnya lalu Refresh.
 - Tema Dark / Midnight, pengaturan konfirmasi hapus, kartu compact, lokasi config, dan reset settings dengan konfirmasi.
 
-### Memakai di Discord / Roblox (mode "input device")
+### Memakai sebagai mikrofon di aplikasi apa pun (Discord, Roblox, OBS, Zoom, game, browser, dll.)
 
 RustBoard punya driver audio virtual sendiri (source di `driver/`, dibangun di CI lewat `.github/workflows/driver-ci.yml`). Driver ini memasang satu adapter audio dengan dua endpoint:
 
 - `RustBoard Virtual Output` (playback/render): RustBoard memutar suara soundboard (dan mikrofon bila monitoring dicentang) ke endpoint ini.
-- `RustBoard Input Device` (recording/capture): endpoint yang dipilih Discord/Roblox/OBS sebagai mikrofon. Isinya salinan audio yang diputar ke `RustBoard Virtual Output` (48 kHz, 16-bit, stereo PCM); bila belum ada yang diputar, isinya hening.
+- `RustBoard Input Device` (recording/capture): endpoint yang dipilih aplikasi apa pun sebagai mikrofon. Isinya salinan audio yang diputar ke `RustBoard Virtual Output` (48 kHz, 16-bit, stereo PCM); bila belum ada yang diputar, isinya hening.
 
-Audio diputar ke `RustBoard Virtual Output` dan dibaca dari `RustBoard Input Device` oleh driver itu sendiri (loopback internal), jadi tidak perlu Voicemeeter/VB-CABLE. Driver ini belum diterbitkan dengan sertifikat rilis; untuk mencobanya lihat bagian **Driver audio virtual RustBoard** di bawah. Tanpa driver terpasang, Voicemeeter/VB-CABLE tetap didukung seperti sebelumnya.
+Audio diputar ke `RustBoard Virtual Output` dan dibaca dari `RustBoard Input Device` oleh driver itu sendiri (loopback internal), jadi tidak perlu Voicemeeter/VB-CABLE dan mikrofon bawaan Windows tidak dipakai. Driver ini belum ditandatangani dengan sertifikat rilis; untuk mencobanya lihat bagian **Driver audio virtual RustBoard** di bawah. Tanpa driver terpasang, Voicemeeter/VB-CABLE tetap didukung sebagai fallback.
 
 1. Pastikan driver RustBoard terpasang (atau Voicemeeter/VB-CABLE terpasang dan berjalan).
-2. Di RustBoard: **Settings > Audio > Use in Discord, Roblox or other apps**, klik **Set up for Discord / Roblox**. RustBoard otomatis memilih Output `RustBoard Virtual Output` bila driver RustBoard terpasang (atau virtual device lain yang terpasang) dan memilih mikrofon fisik bila belum ada. Bila ingin memilih manual, gunakan dropdown **Output device**.
-3. Bila muncul tulisan hijau **"Ready. In Discord/Roblox choose ... as the microphone"**, itulah perangkat yang harus dipilih di aplikasi lain (`RustBoard Input Device` untuk driver RustBoard, atau mis. `Voicemeeter Out B1 (VB-Audio Voicemeeter VAIO)` untuk Voicemeeter). Untuk Roblox, jadikan perangkat tersebut **Default Device** di Windows Sound settings > Recording (Roblox memakai default recording device Windows).
+2. Di RustBoard: **Settings > Audio > Use as a microphone in any app**, klik **Set up virtual microphone**. RustBoard otomatis memilih Output `RustBoard Virtual Output` bila driver RustBoard terpasang (atau virtual device lain yang terpasang) dan memilih mikrofon fisik bila belum ada. Bila ingin memilih manual, gunakan dropdown **Output device**.
+3. Bila muncul tulisan hijau **"Ready. In any app choose ... as the microphone"**, itulah perangkat yang harus dipilih di aplikasi lain (`RustBoard Input Device` untuk driver RustBoard, atau mis. `Voicemeeter Out B1 (VB-Audio Voicemeeter VAIO)` untuk Voicemeeter). Klik **Open Windows Sound settings** lalu jadikan perangkat itu **Default Device** dan **Default Communication Device** di tab Recording/Input — aplikasi yang hanya memakai mikrofon default Windows (Roblox, banyak game, browser) akan otomatis memakainya.
 4. Jika ingin mikrofon ikut terkirim, centang **Monitor microphone (mix it into the Output device)** secara manual. Indikator **Mic level** akan bergerak saat kamu bicara. Khusus Voicemeeter, pastikan tombol **B1** aktif pada strip `Voicemeeter Input` (dan **A1** bila ingin ikut mendengar lewat headphone/speaker yang terhubung ke A1).
-5. Di Discord (User Settings > Voice & Video > Input Device) pilih mikrofon virtual tersebut, mis. `RustBoard Input Device` atau `Voicemeeter Out B1 (VB-Audio Voicemeeter VAIO)`.
+5. Di aplikasi mana pun (Discord: User Settings > Voice & Video > Input Device; OBS: Settings > Audio > Mic/Auxiliary; Zoom, Steam, game, browser): pilih mikrofon virtual tersebut, mis. `RustBoard Input Device` atau `Voicemeeter Out B1 (VB-Audio Voicemeeter VAIO)`.
 
 Catatan:
-- Nama perangkat yang muncul di daftar Discord/Roblox adalah nama endpoint dari driver yang terpasang. Dengan driver RustBoard, nama itu sudah `RustBoard Input Device`; tanpa driver, yang muncul adalah nama endpoint virtual dari driver lain (Voicemeeter/VB-CABLE).
+- Nama perangkat yang muncul di daftar aplikasi adalah nama endpoint dari driver yang terpasang. Dengan driver RustBoard, nama itu sudah `RustBoard Input Device`; tanpa driver, yang muncul adalah nama endpoint virtual dari driver lain (Voicemeeter/VB-CABLE).
 - Jika Output masih speaker/headphone fisik, tombol Set up tampil untuk mengarahkannya ke virtual device; menyalakan monitoring saat Output fisik akan memantulkan mikrofon ke speaker/headphone dan bisa menyebabkan feedback (Settings memberi peringatan).
 - Master volume, Pause, dan Stop All hanya memengaruhi suara soundboard; jalur mikrofon (passthrough) tidak ikut dikecilkan atau dihentikan.
 - Pilihan mikrofon tetap tersimpan saat monitoring dimatikan. Monitoring dimatikan otomatis (dan pengaturan dikembalikan ke off) bila device input tidak tersedia, gagal dibuka, atau dicabut, disertai pesan di Settings.
@@ -92,14 +92,15 @@ cargo test --offline --target x86_64-pc-windows-gnu --test audio_engine_runtime 
 - Source orisinal (C++ WDM/PortCls WaveRT, tanpa Sysvad/Voicemeeter): `driver/src/rustboard.h`, `driver/src/rustboard.cpp`.
 - INF: `driver/RustBoardAudio.inf` (root-enumerated `Root\RustBoardAudio`; endpoint `RustBoard Virtual Output` dan `RustBoard Input Device`; koneksi fisik wave render ↔ topology render dan topology capture ↔ wave capture).
 - Build: `.github/workflows/driver-ci.yml` di GitHub Actions `windows-latest` (Visual Studio Build Tools milik runner + header/library WDK & Windows SDK 10.0.26100 dari NuGet). Tidak perlu memasang WDK/Visual Studio di PC pengembang.
-- Artifact CI `RustBoardAudio-driver` berisi `RustBoardAudio.sys`, `RustBoardAudio.inf`, `rustboardaudio.cat`, `RustBoardDevTest.cer`, `RustBoardDevTest.pfx`, dan `devcon.exe` (dari WDK NuGet).
+- Artifact CI `RustBoardAudio-driver` berisi `RustBoardAudio.sys`, `RustBoardAudio.inf`, `rustboardaudio.cat`, `RustBoardDevTest.cer`, `RustBoardDevTest.pfx`, `devcon.exe` (dari WDK NuGet), `install-dev.cmd`, dan `uninstall-dev.cmd`.
 - Sertifikat di artifact adalah sertifikat test-signing sementara yang dibuat ulang di tiap run CI (PFX tanpa enkripsi berarti; sandi `rustboard-dev`), bukan untuk distribusi.
 - Mencoba paket dev/test-signed (belum diuji di mesin nyata; butuh hak admin):
-  1. Unduh artifact dari workflow run terbaru (`gh run download <run-id> -R setyonugroho78646-jpg/rustboard -n RustBoardAudio-driver` atau lewat halaman Actions di GitHub).
-  2. Aktifkan test signing: `bcdedit /set testsigning on`, lalu reboot.
-  3. Impor `RustBoardDevTest.cer` ke store `Root` dan `TrustedPublisher` (mis. `certutil -addstore -f Root RustBoardDevTest.cer` dan `certutil -addstore -f TrustedPublisher RustBoardDevTest.cer`).
-  4. Pasang device root dari folder artifact: `devcon.exe install RustBoardAudio.inf Root\RustBoardAudio`.
-  5. Setelah endpoint muncul di Windows Sound settings, pilih **Refresh** di Settings RustBoard lalu **Set up for Discord / Roblox**.
+  1. Unduh paket driver dari GitHub Release (`RustBoardAudio-driver-dev.zip`) atau artifact workflow run terbaru (`gh run download <run-id> -R setyonugroho78646-jpg/rustboard -n RustBoardAudio-driver`), lalu ekstrak ke satu folder.
+  2. Buka **Command Prompt as Administrator** di folder tersebut.
+  3. Aktifkan test signing: `bcdedit /set testsigning on`, lalu reboot. (Wajib sekali sebelum instalasi.)
+  4. Jalankan `install-dev.cmd` — skrip mengimpor `RustBoardDevTest.cer` ke store `Root` dan `TrustedPublisher`, lalu menjalankan `devcon.exe install RustBoardAudio.inf Root\RustBoardAudio`.
+  5. Setelah endpoint muncul di Windows Sound settings, pilih **Refresh** di Settings RustBoard lalu **Set up virtual microphone**.
+  6. Untuk melepas: jalankan `uninstall-dev.cmd` (lalu `bcdedit /set testsigning off` + reboot bila tidak dipakai driver dev lain).
 - Publikasi untuk pengguna umum belum dilakukan: butuh sertifikat EV code signing + attestation signing Microsoft (tugas pemilik proyek). Setelah itu driver bisa dipasang tanpa test signing, dan INF/cat perlu ditandatangani ulang dengan sertifikat rilis.
 
 ## Lokasi data
@@ -127,7 +128,7 @@ cargo test --offline --target x86_64-pc-windows-gnu --test audio_engine_runtime 
 - `src/storage/`: load/save config JSON.
 - `src/models/`: sound, kategori, settings.
 - `tests/audio_engine_runtime.rs`: tes runtime hardware (di-ignore secara default).
-- `driver/`: source driver audio virtual RustBoard + INF + `build.cmd` untuk compiler/CI.
+- `driver/`: source driver audio virtual RustBoard + INF + `build.cmd` (compiler/CI) + `install-dev.cmd` / `uninstall-dev.cmd` (pasang/lepas driver dev test-signed).
 - `.github/workflows/driver-ci.yml`: build driver di GitHub Actions (Windows runner), stamp INF, Inf2Cat, test-sign, upload artifact.
 
 ## Status verifikasi

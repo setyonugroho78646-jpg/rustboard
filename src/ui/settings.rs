@@ -8,6 +8,12 @@ use crate::ui::{danger_button, page_header, palette, pill_button, secondary_butt
 use crate::utils;
 use egui::RichText;
 
+fn open_sound_settings() {
+    let _ = std::process::Command::new("explorer.exe")
+        .arg("ms-settings:sound")
+        .spawn();
+}
+
 pub fn show(app: &mut RustBoardApp, ui: &mut egui::Ui) {
     let p = palette(app.config.settings.theme);
     page_header(
@@ -161,7 +167,7 @@ pub fn show(app: &mut RustBoardApp, ui: &mut egui::Ui) {
                 }
                 ui.label(
                     RichText::new(
-                        "Manual and off by default. Leave it off for normal soundboard use; turn it on only to hear your microphone or to send it through a virtual output to Discord/Roblox.",
+                        "Manual and off by default. Leave it off for normal soundboard use; turn it on only to hear your microphone or to mix it into the virtual microphone other apps use.",
                     )
                     .size(12.0)
                     .color(p.muted),
@@ -217,10 +223,10 @@ pub fn show(app: &mut RustBoardApp, ui: &mut egui::Ui) {
                     );
                 }
 
-                // ---- Use in other apps (Discord, Roblox, OBS, ...) ----
+                // ---- Use as a microphone in any app (Discord, Roblox, OBS, Zoom, games, ...) ----
                 ui.add_space(10.0);
                 ui.label(
-                    RichText::new("Use in Discord, Roblox or other apps")
+                    RichText::new("Use as a microphone in any app")
                         .strong()
                         .color(p.text),
                 );
@@ -238,7 +244,7 @@ pub fn show(app: &mut RustBoardApp, ui: &mut egui::Ui) {
                             ui.horizontal_wrapped(|ui| {
                                 ui.label(
                                     RichText::new(format!(
-                                        "Ready. In Discord/Roblox choose \"{mic}\" as the microphone."
+                                        "Ready. In any app choose \"{mic}\" as the microphone."
                                     ))
                                     .size(12.5)
                                     .color(p.success),
@@ -265,13 +271,18 @@ pub fn show(app: &mut RustBoardApp, ui: &mut egui::Ui) {
                             ui.label(RichText::new(monitoring_text).size(12.0).color(p.muted));
                             ui.label(
                                 RichText::new(if own_driver {
-                                    "Roblox uses the Windows default recording device: set \"RustBoard Input Device\" as Default Device under Windows Sound settings > Recording."
+                                    "Works in Discord, Roblox, OBS, Zoom, Google Meet, Steam, games, browsers and any other app that lists recording devices. Apps that only use the Windows default microphone: set \"RustBoard Input Device\" as Default Device and Default Communication Device in Windows Sound settings > Input."
                                 } else {
-                                    "Roblox uses the Windows default recording device: set it as Default Device under Windows Sound settings > Recording. Tip: rename that recording device to \"RustBoard\" there so other apps list it as RustBoard."
+                                    "Works in any app that lists recording devices. Apps that only use the Windows default microphone (Roblox, many games, browsers): set that recording device as Default Device and Default Communication Device under Windows Sound settings > Input. Tip: rename it to \"RustBoard\" so other apps list it as RustBoard."
                                 })
                                 .size(12.0)
                                 .color(p.muted),
                             );
+                            if own_driver
+                                && secondary_button(ui, &p, "Open Windows Sound settings")
+                            {
+                                open_sound_settings();
+                            }
                         } else {
                             ui.label(
                                 RichText::new(
@@ -286,7 +297,7 @@ pub fn show(app: &mut RustBoardApp, ui: &mut egui::Ui) {
                         if virtual_outputs.is_empty() {
                             ui.label(
                                 RichText::new(
-                                    "No virtual microphone device found. Install the RustBoard Virtual Audio driver (or Voicemeeter / VB-CABLE), click Refresh above, then Set up. RustBoard will send the soundboard into it so Discord, Roblox and other apps can pick it as a microphone.",
+                                    "No virtual microphone device found. Install the RustBoard Virtual Audio driver (or Voicemeeter / VB-CABLE), click Refresh above, then Set up. RustBoard will send the soundboard into it so any app (Discord, Roblox, OBS, Zoom, games...) can pick it as a microphone.",
                                 )
                                 .size(12.0)
                                 .color(p.warning),
@@ -296,13 +307,13 @@ pub fn show(app: &mut RustBoardApp, ui: &mut egui::Ui) {
                                 .unwrap_or_else(|| virtual_outputs[0].clone());
                             ui.label(
                                 RichText::new(format!(
-                                    "Other apps cannot pick RustBoard directly; it needs a virtual audio device to act as the microphone. Set up routes the soundboard into \"{preferred}\" automatically, the device Discord/Roblox can use as their microphone."
+                                    "Other apps cannot pick RustBoard directly; it needs a virtual audio device to act as the microphone. Set up routes the soundboard into \"{preferred}\" automatically, the device other apps can use as their microphone."
                                 ))
                                 .size(12.0)
                                 .color(p.muted),
                             );
                             ui.add_space(2.0);
-                            if pill_button(ui, &p, "Set up for Discord / Roblox", true) {
+                            if pill_button(ui, &p, "Set up virtual microphone", true) {
                                 app.setup_virtual_output();
                             }
                         }
