@@ -1,0 +1,33 @@
+[package]
+name = "rustboard"
+version = "0.1.0"
+edition = "2021"
+description = "RustBoard - a lightweight, 100% offline native Windows soundboard"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "RustBoard"
+path = "src/main.rs"
+
+[lib]
+name = "rustboard"
+path = "src/lib.rs"
+
+[dependencies]
+eframe = { version = "0.31.1", default-features = false, features = ["glow", "default_fonts"] }
+egui = "0.31.1"
+rodio = { version = "0.20.1", default-features = false, features = ["wav", "mp3", "vorbis", "flac", "cpal-shared-stdcxx"] }
+cpal = "0.15.3"
+global-hotkey = "0.6.3"
+rfd = "0.15.4"
+directories = "6.0.0"
+thiserror = "2.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
