@@ -1,0 +1,102 @@
+name: Driver CI
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'driver/**'
+      - '.github/workflows/driver-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-driver:
+    runs-on: windows-latest
+    env:
+      NUGET_VER: 10.0.26100.6584
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download WDK and SDK headers from NuGet
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $root = Join-Path $env:RUNNER_TEMP 'nuget'
+          New-Item -ItemType Directory -Force -Path $root | Out-Null
+          $pkgs = @(
+            @{ id = 'microsoft.windows.wdk.x64'; dir = 'wdk' },
+            @{ id = 'microsoft.windows.sdk.cpp'; dir = 'sdk' }
+          )
+          foreach ($p in $pkgs) {
+            $dest = Join-Path $root $p.dir
+            if (Test-Path (Join-Path $dest 'c')) { continue }
+            $url = "https://api.nuget.org/v3-flatcontainer/$($p.id)/$env:NUGET_VER/$($p.id).$env:NUGET_VER.nupkg"
+            $nupkg = Join-Path $root "$($p.id).nupkg"
+            Write-Host "Downloading $url"
+            for ($i = 1; $i -le 3; $i++) {
+              try {
+                Invoke-WebRequest -Uri $url -OutFile $nupkg -UseBasicParsing
+                break
+              } catch {
+                if ($i -eq 3) { throw }
+                Start-Sleep -Seconds 5
+              }
+            }
+            New-Item -ItemType Directory -Force -Path $dest | Out-Null
+            & "$env:SystemRoot\System32\tar.exe" -xf $nupkg -C $dest
+            if ($LASTEXITCODE -ne 0) { throw "tar failed for $($p.id)" }
+          }
+          Add-Content -Path $env:GITHUB_ENV -Value "NUGET_ROOT=$root" -Encoding ASCII
+
+      - name: Compile and link driver
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSINSTALL=%%i"
+          if not defined VSINSTALL (echo Visual Studio with C++ tools not found & exit /b 1)
+          call "%VSINSTALL%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          call driver\build.cmd "%NUGET_ROOT%\wdk" "%NUGET_ROOT%\sdk" "%CD%\out"
+          if errorlevel 1 exit /b 1
+
+      - name: Stamp INF, catalog and test-sign
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $wdk = Join-Path $env:NUGET_ROOT 'wdk'
+          $sdk = Join-Path $env:NUGET_ROOT 'sdk'
+          $pkg = Join-Path $PWD 'pkg'
+          New-Item -ItemType Directory -Force -Path $pkg | Out-Null
+          Copy-Item 'out\RustBoardAudio.sys' $pkg
+          Copy-Item 'driver\RustBoardAudio.inf' (Join-Path $pkg 'RustBoardAudio.inf')
+
+          $inf = Join-Path $pkg 'RustBoardAudio.inf'
+          & (Join-Path $wdk 'c\bin\10.0.26100.0\x64\stampinf.exe') -f $inf -a x64 -d '*' -v '1.0.0.0'
+          if ($LASTEXITCODE -ne 0) { throw "stampinf failed ($LASTEXITCODE)" }
+
+          # Ephemeral dev/test signing certificate (not for release distribution).
+          $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=RustBoard Dev Test Signing' -FriendlyName 'RustBoard Dev Test Signing' -CertStoreLocation 'Cert:\CurrentUser\My' -KeyUsage DigitalSignature -KeyExportPolicy Exportable -NotAfter (Get-Date).AddYears(3)
+          $thumb = $cert.Thumbprint
+          Write-Host "Signing cert thumbprint: $thumb"
+          $signtool = Join-Path $sdk 'c\bin\10.0.26100.0\x64\signtool.exe'
+
+          & $signtool sign /v /s My /sha1 $thumb /fd SHA256 (Join-Path $pkg 'RustBoardAudio.sys')
+          if ($LASTEXITCODE -ne 0) { throw "signtool failed for sys ($LASTEXITCODE)" }
+
+          & (Join-Path $wdk 'c\bin\10.0.26100.0\x86\Inf2Cat.exe') "/driver:$pkg" /os:10_X64 /verbose
+          if ($LASTEXITCODE -ne 0) { throw "Inf2Cat failed ($LASTEXITCODE)" }
+
+          & $signtool sign /v /s My /sha1 $thumb /fd SHA256 (Join-Path $pkg 'RustBoardAudio.cat')
+          if ($LASTEXITCODE -ne 0) { throw "signtool failed for cat ($LASTEXITCODE)" }
+
+          $pw = ConvertTo-SecureString -String 'rustboard-dev' -AsPlainText -Force
+          Export-PfxCertificate -Cert $cert -FilePath (Join-Path $pkg 'RustBoardDevTest.pfx') -Password $pw | Out-Null
+          Export-Certificate -Cert $cert -FilePath (Join-Path $pkg 'RustBoardDevTest.cer') | Out-Null
+          Get-ChildItem $pkg | Select-Object Name, Length
+
+      - name: Upload driver package
+        uses: actions/upload-artifact@v4
+        with:
+          name: RustBoardAudio-driver
+          path: pkg/*
+          if-no-files-found: error
