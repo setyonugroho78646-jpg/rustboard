@@ -20,7 +20,7 @@ if not exist "%OUT%" mkdir "%OUT%"
 cl /nologo /c /kernel /GS- /GR- /O2 /W3 ^
   /D_AMD64_=1 /DAMD64=1 /D_WIN64=1 /DWINNT=1 ^
   /D_WIN32_WINNT=0x0A00 /DWINVER=0x0A00 /DNTDDI_VERSION=0x0A00000C ^
-  /DWIN32_LEAN_AND_MEAN=1 /D_KERNEL_MODE=1 /DUNICODE /D_UNICODE ^
+  /DWIN32_LEAN_AND_MEAN=1 /DUNICODE /D_UNICODE ^
   /I"%WDKINC%\km\crt" /I"%WDKINC%\km" /I"%SDKINC%\shared" /I"%WDKINC%\shared" /I"%SDKINC%\um" /I"%SDKINC%\ucrt" /I"%WDKINC%\um" ^
   /Fo"%OUT%\rustboard.obj" "%SRC%\rustboard.cpp"
 if errorlevel 1 exit /b 1

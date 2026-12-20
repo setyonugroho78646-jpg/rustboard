@@ -1238,6 +1238,8 @@ static VOID RustBoardUnload(_In_ PDRIVER_OBJECT DriverObject)
     }
 }
 
+static NTSTATUS StartDevice(_In_ PDEVICE_OBJECT DeviceObject, _In_ PIRP Irp, _In_ PRESOURCELIST ResourceList);
+
 static NTSTATUS AddDevice(_In_ PDRIVER_OBJECT DriverObject, _In_ PDEVICE_OBJECT PhysicalDeviceObject)
 {
     return PcAddAdapterDevice(DriverObject, PhysicalDeviceObject, StartDevice, RB_MAX_SUBDEVICES, 0);
