@@ -1,4 +1,6 @@
 /target/
+/dist/
+/installer/stage/
 /driver/build/
 /driver/out/
 /driver/x64/

@@ -479,7 +479,7 @@ impl RustBoardApp {
         let Some(virtual_out) = device::preferred_virtual_output(&self.outputs) else {
             self.toast(
                 ToastKind::Error,
-                "No virtual audio device (RustBoard Virtual Output / Voicemeeter / VB-CABLE) is installed. Install one, click Refresh, then Set up again.",
+                "No virtual audio device (RustBoard Virtual Output / Voicemeeter / VB-CABLE) is installed. Run the RustBoard Setup installer, restart Windows, click Refresh, then Set up again.",
             );
             return;
         };

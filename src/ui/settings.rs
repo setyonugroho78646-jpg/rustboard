@@ -297,7 +297,7 @@ pub fn show(app: &mut RustBoardApp, ui: &mut egui::Ui) {
                         if virtual_outputs.is_empty() {
                             ui.label(
                                 RichText::new(
-                                    "No virtual microphone device found. Install the RustBoard Virtual Audio driver (or Voicemeeter / VB-CABLE), click Refresh above, then Set up. RustBoard will send the soundboard into it so any app (Discord, Roblox, OBS, Zoom, games...) can pick it as a microphone.",
+                                    "Virtual microphone driver not found. Run the RustBoard Setup installer (which installs the RustBoard virtual audio driver), restart Windows, click Refresh above, then Set up.",
                                 )
                                 .size(12.0)
                                 .color(p.warning),
