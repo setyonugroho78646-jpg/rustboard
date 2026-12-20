@@ -26,7 +26,7 @@ RustBoardAudio.sys = 1
 [RustBoard.NTamd64]
 %RustBoard.DeviceDesc%=RustBoardInst, Root\RustBoardAudio
 
-[RustBoardInst]
+[RustBoardInst.NT]
 Include=ks.inf,wdmaudio.inf
 Needs=KS.Registration,WDMAUDIO.Registration
 CopyFiles=RustBoardAudio.CopyList
@@ -42,7 +42,7 @@ HKR,Drivers,SubClasses,,"wave"
 HKR,Drivers\wave\wdmaud.drv,Driver,,wdmaud.drv
 HKR,Drivers\wave\wdmaud.drv,Description,,%RustBoard.DeviceDesc%
 
-[RustBoardInst.Interfaces]
+[RustBoardInst.NT.Interfaces]
 ; Render endpoint: host render wave -> render topology -> bridge connection
 AddInterface=%KSCATEGORY_AUDIO%,    RustBoardRender,     RustBoard.I.WaveRender
 AddInterface=%KSCATEGORY_REALTIME%, RustBoardRender,     RustBoard.I.WaveRender
@@ -94,7 +94,7 @@ HKR,"EP\\0",%PKEY_AudioEndpoint_Association%,,%KSNODETYPE_ANY%
 ; Default format: 48 kHz, 16-bit, stereo PCM (WAVEFORMATEXTENSIBLE)
 HKR,"EP\\0",%PKEY_AudioEngine_OEMFormat%,%REG_BINARY%,41,00,00,00,28,00,00,00,FE,FF,02,00,80,BB,00,00,00,EE,02,00,04,00,10,00,16,00,10,00,03,00,00,00,01,00,00,00,00,00,10,00,80,00,00,AA,00,38,9B,71
 
-[RustBoardInst.NTamd64.Services]
+[RustBoardInst.NT.Services]
 AddService=RustBoardAudio,0x00000002,RustBoardAudio.ServiceInstall
 
 [RustBoardAudio.ServiceInstall]

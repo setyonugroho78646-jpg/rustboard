@@ -1076,6 +1076,9 @@ STDMETHODIMP_(NTSTATUS) CMiniportWaveRTStream::AllocateAudioBuffer(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
+    // Never expose stale kernel pool contents to user mode.
+    RtlZeroMemory(buffer, RequestedSize);
+
     KIRQL oldIrql;
     KeAcquireSpinLock(&m_Lock, &oldIrql);
     PMDL oldMdl = m_Mdl;
