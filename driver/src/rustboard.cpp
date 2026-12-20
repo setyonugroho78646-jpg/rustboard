@@ -32,6 +32,14 @@ void __cdecl operator delete(void* Ptr)
     }
 }
 
+void __cdecl operator delete(void* Ptr, size_t)
+{
+    if (Ptr != NULL)
+    {
+        ExFreePoolWithTag(Ptr, RB_TAG);
+    }
+}
+
 void __cdecl operator delete(void* Ptr, POOL_FLAGS, ULONG)
 {
     if (Ptr != NULL)

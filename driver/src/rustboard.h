@@ -58,6 +58,7 @@ public:
 // Kernel C++ allocation support.
 void* __cdecl operator new(size_t Size, POOL_FLAGS Flags, ULONG Tag);
 void __cdecl operator delete(void* Ptr);
+void __cdecl operator delete(void* Ptr, size_t Size);
 void __cdecl operator delete(void* Ptr, POOL_FLAGS Flags, ULONG Tag);
 
 // Filter descriptors exported from the table section below.
