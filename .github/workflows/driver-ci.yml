@@ -69,6 +69,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path $pkg | Out-Null
           Copy-Item 'out\RustBoardAudio.sys' $pkg
           Copy-Item 'driver\RustBoardAudio.inf' (Join-Path $pkg 'RustBoardAudio.inf')
+          Copy-Item (Join-Path $wdk 'c\tools\10.0.26100.0\x64\devcon.exe') $pkg
 
           $inf = Join-Path $pkg 'RustBoardAudio.inf'
           & (Join-Path $wdk 'c\bin\10.0.26100.0\x64\stampinf.exe') -f $inf -a x64 -d '*' -v '1.0.0.0'

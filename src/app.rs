@@ -479,7 +479,7 @@ impl RustBoardApp {
         let Some(virtual_out) = device::preferred_virtual_output(&self.outputs) else {
             self.toast(
                 ToastKind::Error,
-                "No virtual audio device (Voicemeeter / VB-CABLE) is installed. Install one, click Refresh, then Set up again.",
+                "No virtual audio device (RustBoard Virtual Output / Voicemeeter / VB-CABLE) is installed. Install one, click Refresh, then Set up again.",
             );
             return;
         };
@@ -502,7 +502,7 @@ impl RustBoardApp {
                 "Routed to '{virtual_out}'. In Discord/Roblox choose '{mic}' as the microphone. Tick 'Monitor microphone' to send your mic too."
             ),
             None => format!(
-                "Routed to '{virtual_out}', but its recording endpoint (Voicemeeter Out B1 / CABLE Output) is not enabled. Enable it under Windows Sound settings > Recording."
+                "Routed to '{virtual_out}', but its recording endpoint is not enabled. Enable it under Windows Sound settings > Recording."
             ),
         };
         self.toast(ToastKind::Success, message);

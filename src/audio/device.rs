@@ -31,13 +31,20 @@ pub fn input_device_names() -> Vec<String> {
     names
 }
 
-/// True for outputs that are virtual audio cables (Voicemeeter, VB-CABLE and similar): what is
-/// played to them shows up as a recording endpoint that other apps can pick as a microphone.
+/// True for outputs that are virtual audio cables (Voicemeeter, VB-CABLE, RustBoard's own
+/// driver and similar): what is played to them shows up as a recording endpoint that other
+/// apps can pick as a microphone.
 pub fn is_virtual_output(name: &str) -> bool {
     let lower = name.trim().to_ascii_lowercase();
-    ["voicemeeter", "cable input", "virtual cable", "vb-audio"]
-        .iter()
-        .any(|key| lower.contains(key))
+    [
+        "rustboard virtual output",
+        "voicemeeter",
+        "cable input",
+        "virtual cable",
+        "vb-audio",
+    ]
+    .iter()
+    .any(|key| lower.contains(key))
 }
 
 /// Picks the recording endpoint other apps should choose to receive what is played to `output`,
@@ -53,7 +60,10 @@ pub fn virtual_mic_for(output: &str, inputs: &[String]) -> Option<String> {
             .find(|input| input.to_ascii_lowercase().contains(key))
             .cloned()
     };
-    if output.to_ascii_lowercase().contains("cable") {
+    let lower = output.to_ascii_lowercase();
+    if lower.contains("rustboard") {
+        find("rustboard input")
+    } else if lower.contains("cable") {
         find("cable output").or_else(|| find("voicemeeter out b1"))
     } else {
         // Voicemeeter's B1 bus is the virtual output recording endpoint.
@@ -63,11 +73,13 @@ pub fn virtual_mic_for(output: &str, inputs: &[String]) -> Option<String> {
     }
 }
 
-/// True for recording endpoints that are virtual cables (Voicemeeter outputs, CABLE Output):
-/// feeding one of these back as the microphone input would create a feedback loop.
+/// True for recording endpoints that are virtual cables (Voicemeeter outputs, CABLE Output,
+/// RustBoard Input Device): feeding one of these back as the microphone input would create a
+/// feedback loop.
 pub fn is_virtual_mic(name: &str) -> bool {
     let lower = name.trim().to_ascii_lowercase();
     [
+        "rustboard input",
         "voicemeeter out",
         "cable output",
         "virtual cable",
@@ -77,23 +89,25 @@ pub fn is_virtual_mic(name: &str) -> bool {
     .any(|key| lower.contains(key))
 }
 
-/// Best installed virtual output to route RustBoard into, if any. Prefers Voicemeeter's main
-/// virtual input (the one routed to B1 by default), then VB-CABLE, AUX, VAIO3 and extra inputs.
+/// Best installed virtual output to route RustBoard into, if any. Prefers RustBoard's own
+/// driver, then Voicemeeter's main virtual input, then VB-CABLE, AUX, VAIO3 and extra inputs.
 pub fn preferred_virtual_output(outputs: &[String]) -> Option<String> {
     let rank = |name: &str| -> u8 {
         let lower = name.to_ascii_lowercase();
-        if lower.contains("voicemeeter input") {
+        if lower.contains("rustboard virtual output") {
             0
-        } else if lower.contains("cable input") {
+        } else if lower.contains("voicemeeter input") {
             1
-        } else if lower.contains("voicemeeter aux") {
+        } else if lower.contains("cable input") {
             2
-        } else if lower.contains("voicemeeter vaio3") {
+        } else if lower.contains("voicemeeter aux") {
             3
-        } else if lower.contains("voicemeeter in") {
+        } else if lower.contains("voicemeeter vaio3") {
             4
-        } else {
+        } else if lower.contains("voicemeeter in") {
             5
+        } else {
+            6
         }
     };
     outputs
@@ -196,6 +210,15 @@ mod tests {
     #[test]
     fn virtual_outputs_map_to_their_recording_endpoint() {
         let inputs = inputs();
+        let mut with_rustboard = inputs.clone();
+        with_rustboard.push("RustBoard Input Device".to_string());
+        assert_eq!(
+            virtual_mic_for("RustBoard Virtual Output", &with_rustboard).as_deref(),
+            Some("RustBoard Input Device")
+        );
+        assert_eq!(virtual_mic_for("RustBoard Virtual Output", &inputs), None);
+        assert!(is_virtual_output("RustBoard Virtual Output"));
+        assert!(is_virtual_mic("RustBoard Input Device"));
         assert_eq!(
             virtual_mic_for("Voicemeeter Input (VB-Audio Voicemeeter VAIO)", &inputs).as_deref(),
             Some("Voicemeeter Out B1 (VB-Audio Voicemeeter VAIO)")
@@ -242,6 +265,16 @@ mod tests {
             preferred_virtual_output(&outputs).as_deref(),
             Some("Voicemeeter Input (VB-Audio Voicemeeter VAIO)")
         );
+        let mut with_own_driver = outputs.clone();
+        with_own_driver.push("RustBoard Virtual Output".to_string());
+        assert_eq!(
+            preferred_virtual_output(&with_own_driver).as_deref(),
+            Some("RustBoard Virtual Output")
+        );
+        assert_eq!(
+            preferred_virtual_output(&["RustBoard Virtual Output".to_string()]).as_deref(),
+            Some("RustBoard Virtual Output")
+        );
         assert_eq!(
             preferred_virtual_output(&outputs[..2]).as_deref(),
             Some("Voicemeeter VAIO3 Input (VB-Audio Voicemeeter VAIO)")
@@ -270,6 +303,7 @@ mod tests {
         let virtual_only = vec![
             "Voicemeeter Out B1 (VB-Audio Voicemeeter VAIO)".to_string(),
             "CABLE Output (VB-Audio Virtual Cable)".to_string(),
+            "RustBoard Input Device".to_string(),
         ];
         assert_eq!(preferred_physical_input(&virtual_only), None);
         assert_eq!(preferred_physical_input(&[]), None);
@@ -277,6 +311,7 @@ mod tests {
             "Voicemeeter Out B1 (VB-Audio Voicemeeter VAIO)"
         ));
         assert!(is_virtual_mic("CABLE Output (VB-Audio Virtual Cable)"));
+        assert!(is_virtual_mic("RustBoard Input Device"));
         assert!(!is_virtual_mic("Microphone (YU7)"));
     }
 }

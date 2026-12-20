@@ -247,26 +247,35 @@ pub fn show(app: &mut RustBoardApp, ui: &mut egui::Ui) {
                                     ui.ctx().copy_text(mic.clone());
                                 }
                             });
-                            ui.label(
-                                RichText::new(if monitoring {
-                                    "Microphone monitoring is on: your microphone + the soundboard are sent. In Voicemeeter keep B1 enabled on the input strip you send to."
-                                } else {
-                                    "Microphone monitoring is off, so only the soundboard is sent. Tick 'Monitor microphone' above to send your microphone too. In Voicemeeter keep B1 enabled on the input strip you send to."
-                                })
-                                .size(12.0)
-                                .color(p.muted),
-                            );
-                            ui.label(
-                                RichText::new(
-                                    "Roblox uses the Windows default recording device: set it as Default Device under Windows Sound settings > Recording. Tip: rename that recording device to \"RustBoard\" there so other apps list it as RustBoard.",
+                            let lower = active.to_ascii_lowercase();
+                            let own_driver = lower.contains("rustboard");
+                            let voicemeeter = lower.contains("voicemeeter");
+                            let monitoring_text = if monitoring {
+                                "Microphone monitoring is on: your microphone + the soundboard are sent."
+                            } else {
+                                "Microphone monitoring is off, so only the soundboard is sent. Tick 'Monitor microphone' above to send your microphone too."
+                            };
+                            let monitoring_text = if voicemeeter {
+                                format!(
+                                    "{monitoring_text} In Voicemeeter keep B1 enabled on the input strip you send to."
                                 )
+                            } else {
+                                monitoring_text.to_string()
+                            };
+                            ui.label(RichText::new(monitoring_text).size(12.0).color(p.muted));
+                            ui.label(
+                                RichText::new(if own_driver {
+                                    "Roblox uses the Windows default recording device: set \"RustBoard Input Device\" as Default Device under Windows Sound settings > Recording."
+                                } else {
+                                    "Roblox uses the Windows default recording device: set it as Default Device under Windows Sound settings > Recording. Tip: rename that recording device to \"RustBoard\" there so other apps list it as RustBoard."
+                                })
                                 .size(12.0)
                                 .color(p.muted),
                             );
                         } else {
                             ui.label(
                                 RichText::new(
-                                    "Virtual output in use, but its recording endpoint (Voicemeeter Out B1 / CABLE Output) is not enabled in Windows, so other apps cannot pick it up yet. Enable it under Windows Sound settings > Recording.",
+                                    "Virtual output in use, but its recording endpoint (RustBoard Input Device / Voicemeeter Out B1 / CABLE Output) is not enabled in Windows, so other apps cannot pick it up yet. Enable it under Windows Sound settings > Recording.",
                                 )
                                 .size(12.0)
                                 .color(p.warning),
@@ -277,7 +286,7 @@ pub fn show(app: &mut RustBoardApp, ui: &mut egui::Ui) {
                         if virtual_outputs.is_empty() {
                             ui.label(
                                 RichText::new(
-                                    "RustBoard cannot create a Windows microphone by itself: audio devices come from a driver. Install Voicemeeter or VB-CABLE (free virtual audio cable), click Refresh above, then Set up. RustBoard will send the soundboard into it so Discord, Roblox and other apps can pick it as a microphone.",
+                                    "No virtual microphone device found. Install the RustBoard Virtual Audio driver (or Voicemeeter / VB-CABLE), click Refresh above, then Set up. RustBoard will send the soundboard into it so Discord, Roblox and other apps can pick it as a microphone.",
                                 )
                                 .size(12.0)
                                 .color(p.warning),
